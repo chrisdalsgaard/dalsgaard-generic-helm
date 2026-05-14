@@ -1,0 +1,53 @@
+image:
+  repository: ""      # required — override per app
+  tag: "latest"
+  pullPolicy: IfNotPresent
+
+replicaCount: 1
+
+resources:
+  requests:
+    cpu: 100m
+    memory: 256Mi
+  limits:
+    cpu: 500m
+    memory: 512Mi
+
+ingress:
+  host: ""                          # required — override per app
+  clusterIssuer: letsencrypt-staging
+
+actuator:
+  port: 8081
+  metricsPath: /actuator/prometheus
+
+externalSecrets:
+  enabled: true
+  vaultPath: ""                     # required if enabled
+  env: []                           # list of {envVar: MY_VAR, vaultField: my_field}
+
+env: {}                             # non-secret env vars as key-value map
+
+probes:
+  liveness:
+    path: /actuator/health/liveness
+    initialDelaySeconds: 30
+    periodSeconds: 10
+  readiness:
+    path: /actuator/health/readiness
+    initialDelaySeconds: 15
+    periodSeconds: 5
+
+# List of services to wait for before the app container starts.
+# Generates one init container per entry using busybox nc.
+# Example:
+#   waitForServices:
+#     - host: myapp-postgresql
+#       port: 5432
+waitForServices: []
+
+autoscaling:
+  enabled: false
+  minReplicas: 1
+  maxReplicas: 3
+  targetCPUUtilizationPercentage: 70
